@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Narendra Koya — Client Lifecycle Tracker &amp; Bilingual PDF Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #10152d;
+      --navy2: #1b2140;
+      --lime: #d7f36a;
+      --purple: #a99aff;
+      --paper: #fbfaf7;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+      background: #f2f1ec;
+      color: #171b2e;
+      overflow-x: hidden;
+    }
+
+    .font-telugu {
+      font-family: 'Noto Sans Telugu', 'Inter', sans-serif;
+    }
+
+    .editable-block {
+      outline: none;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .editable-block:hover {
+      background-color: rgba(169, 154, 255, 0.09);
+    }
+
+    .editable-block:focus {
+      background-color: rgba(215, 243, 106, 0.18);
+      box-shadow: 0 0 0 2px rgba(16, 21, 45, 0.25);
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      box-shadow: 0 14px 40px rgba(16, 21, 45, 0.09);
+      border: 1px solid #e4e2da;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="no-print bg-[#10152d] text-white border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#d7f36a] text-[#10152d] font-extrabold text-sm">N.K</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">Client Cycle Tracker &amp; PDF Studio</h1>
+          <p class="text-[11px] text-slate-300">11-stage client tracking · Live IST timestamps · Telugu &amp; English PDF</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg p-1 bg-white/5 border border-white/10" role="group" aria-label="Document language">
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1.5 text-xs rounded-md transition">English</button>
+          <button type="button" data-lang="te" class="lang-btn font-telugu px-2.5 py-1.5 text-xs rounded-md transition">తెలుగు</button>
+          <button type="button" data-lang="both" class="lang-btn px-2.5 py-1.5 text-xs rounded-md transition">EN + తెలుగు</button>
+        </div>
+
+        <button type="button" id="btn-export-json" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+          Backup JSON
+        </button>
+
+        <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer">
+          Import
+          <input id="input-import-json" type="file" accept="application/json" class="hidden">
+        </label>
+
+        <button type="button" id="btn-print-pdf" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#d7f36a] hover:bg-[#c8e852] text-[#10152d] transition">
+          Save / Print PDF ↗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PIPELINE SUMMARY + CLIENT SWITCHER -->
+  <section class="no-print bg-[#fbfaf7] border-b border-[#e4e2da]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="client-pills">
+        <!-- Client buttons injected by JS -->
+      </div>
+
+      <div class="flex items-center gap-3 text-xs">
+        <span id="pipeline-stats" class="text-slate-600 font-medium"></span>
+        <button type="button" id="btn-add-client" class="px-3 py-1.5 rounded-lg font-bold bg-[#10152d] text-[#d7f36a] hover:bg-[#1b2140] transition">
+          + New Lead / Client
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11-STAGE TRACKING CYCLE BAR -->
+  <section class="no-print bg-white border-b border-[#e4e2da]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-[#10152d] uppercase tracking-wide">11-Stage Client Cycle</span>
+          <span id="stage-progress-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#eef0ff] text-[#3f348c]"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-mark-done" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            ✓ Mark Current Stage Done
+          </button>
+          <button type="button" id="btn-next-stage" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#a99aff] hover:bg-[#9683ff] text-[#10152d] transition">
+            Next Stage →
+          </button>
+        </div>
+      </div>
+
+      <div id="stage-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <!-- 11 stage buttons injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="print-only-wrap max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+
+    <!-- LEFT SIDEBAR: CLIENT DETAILS, PAYMENT TRACKER, WHATSAPP & ACTIVITY LOG -->
+    <aside class="no-print lg:col-span-4 space-y-4">
+      <div class="bg-white rounded-2xl border border-[#e4e2da] p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-[#eceae2] pb-2.5">
+          <h2 class="text-sm font-bold text-[#10152d]">Client &amp; Deal Details</h2>
+          <button type="button" id="btn-delete-client" class="text-[11px] font-semibold text-rose-600 hover:underline">
+            Remove client
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="in-business" class="block text-[11px] font-semibold text-slate-700 mb-1">Business Name</label>
+            <input id="in-business" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="in-client" class="block text-[11px] font-semibold text-slate-700 mb-1">Owner / Contact</label>
+              <input id="in-client" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+            <div>
+              <label for="in-phone" class="block text-[11px] font-semibold text-slate-700 mb-1">WhatsApp Phone</label>
+              <input id="in-phone" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="in-city" class="block text-[11px] font-semibold text-slate-700 mb-1">Area / City</label>
+              <input id="in-city" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+            <div>
+              <label for="in-package" class="block text-[11px] font-semibold text-slate-700 mb-1">Package</label>
+              <select id="in-package" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#10152d]">
+                <option value="starter">Starter (₹4,999)</option>
+                <option value="business">Business (₹9,999)</option>
+                <option value="refresh">Refresh (₹2,999)</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="in-price" class="block text-[11px] font-semibold text-slate-700 mb-1">Total Fee (INR)</label>
+              <input id="in-price" type="number" min="0" step="100" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+            <div>
+              <label for="in-timeline" class="block text-[11px] font-semibold text-slate-700 mb-1">Timeline</label>
+              <input id="in-timeline" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="in-upi" class="block text-[11px] font-semibold text-slate-700 mb-1">Your UPI ID (Private)</label>
+              <input id="in-upi" type="text" placeholder="Enter your UPI ID" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+            </div>
+            <div>
+              <label for="in-payment-status" class="block text-[11px] font-semibold text-slate-700 mb-1">Payment Status</label>
+              <select id="in-payment-status" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#10152d]">
+                <option value="unpaid">Not Paid Yet</option>
+                <option value="advance">50% Advance Paid</option>
+                <option value="full">100% Paid in Full</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="in-link" class="block text-[11px] font-semibold text-slate-700 mb-1">Demo / Preview / Live URL</label>
+            <input id="in-link" type="text" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]">
+          </div>
+
+          <div>
+            <label for="in-notes" class="block text-[11px] font-semibold text-slate-700 mb-1">Stage / Project Note</label>
+            <textarea id="in-notes" rows="2" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#10152d]"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK WHATSAPP ACTION CARD -->
+      <div class="bg-white rounded-2xl border border-[#e4e2da] p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#10152d]">Stage WhatsApp Message</span>
+          <button type="button" id="btn-refresh-time" class="text-[11px] font-semibold text-indigo-700 hover:underline">↻ Refresh IST</button>
+        </div>
+        <textarea id="wa-preview" rows="4" class="w-full p-2.5 text-xs rounded-lg bg-[#fbfaf7] border border-[#e4e2da] text-slate-800 leading-relaxed focus:outline-none focus:border-[#10152d]"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-copy-wa" class="py-2 px-3 rounded-lg text-xs font-bold bg-[#10152d] text-white hover:bg-[#1b2140] transition">
+            Copy Message
+          </button>
+          <a id="btn-open-wa" href="#" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg text-xs font-bold text-center bg-[#d7f36a] text-[#10152d] hover:bg-[#c8e852] transition">
+            Send WhatsApp ↗
+          </a>
+        </div>
+        <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Static RTF / Repo Docs:</span>
+          <div class="flex gap-2">
+            <a id="link-static-en" href="https://narendrakoya999.github.io/narendra-koya-web-development-services/client-documents/index.html#quote" target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline">EN Doc ↗</a>
+            <a id="link-static-te" href="https://narendrakoya999.github.io/narendra-koya-web-development-services/client-documents/te.html#quote" target="_blank" rel="noopener noreferrer" class="font-telugu text-indigo-700 hover:underline">తెలుగు Doc ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMESTAMPED STAGE TRACKING LOG -->
+      <div class="bg-white rounded-2xl border border-[#e4e2da] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-[#10152d]">Timestamped Cycle History</span>
+          <span id="log-count" class="text-[11px] text-slate-500">0 events</span>
+        </div>
+        <ul id="activity-log" class="space-y-1.5 max-h-48 overflow-y-auto text-[11px] text-slate-700">
+          <!-- Injected by JS -->
+        </ul>
+      </div>
+    </aside>
+
+    <!-- RIGHT: LIVE EDITABLE A4 DOCUMENT PREVIEW -->
+    <section class="lg:col-span-8 w-full">
+      <div class="no-print flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-semibold text-slate-600">Editable A4 Document (Click any text to customize before PDF)</span>
+        <button type="button" id="btn-reset-doc" class="text-[11px] font-semibold text-indigo-700 hover:underline">Reset document text</button>
+      </div>
+
+      <article id="pdf-sheet" class="a4-sheet rounded-2xl p-6 sm:p-9 text-[#171b2e]">
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-[#10152d]">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#10152d] text-[#d7f36a] font-extrabold text-xs">N.K</span>
+              <div>
+                <div class="text-base font-extrabold text-[#10152d] leading-tight">Narendra Koya</div>
+                <div class="text-[11px] font-medium text-slate-600">Independent Frontend &amp; Web Developer · Hyderabad, India</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-600 space-y-0.5">
+              <div>WhatsApp / Phone: <strong>+91 70323 59307</strong> · Email: <strong>narendra.koya.in@gmail.com</strong></div>
+              <div>Portfolio: narendrakoya999.github.io/narendra-koya-web-development-services/</div>
+            </div>
+          </div>
+
+          <div class="text-left sm:text-right bg-[#fbfaf7] border border-[#e4e2da] rounded-xl px-3.5 py-2.5">
+            <div id="doc-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#10152d] text-[#d7f36a] mb-1">
+              STAGE 2 · QUOTATION
+            </div>
+            <div class="text-[11px] text-slate-600">Ref ID: <strong id="doc-ref" class="text-[#10152d]">—</strong></div>
+            <div class="text-[11px] text-slate-600">IST Timestamp: <strong id="doc-timestamp" class="text-[#10152d]">—</strong></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-[#eceae2] text-xs">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Prepared For / క్లయింట్ వివరాలు</div>
+            <div id="doc-business" class="font-bold text-sm text-[#10152d] editable-block px-1 -mx-1" contenteditable="true"></div>
+            <div id="doc-client-line" class="text-slate-700 editable-block px-1 -mx-1" contenteditable="true"></div>
+            <div id="doc-phone" class="text-slate-600 editable-block px-1 -mx-1" contenteditable="true"></div>
+          </div>
+          <div class="sm:text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Project Summary / ప్రాజెక్ట్ వివరాలు</div>
+            <div id="doc-pkg-name" class="font-bold text-sm text-[#10152d] editable-block px-1 -mx-1" contenteditable="true"></div>
+            <div id="doc-fee-line" class="text-slate-700 editable-block px-1 -mx-1" contenteditable="true"></div>
+            <div id="doc-adv-line" class="text-slate-600 editable-block px-1 -mx-1" contenteditable="true"></div>
+          </div>
+        </div>
+
+        <div id="doc-body" class="py-5 space-y-5 text-[13px] leading-relaxed">
+          <!-- Stage bilingual content -->
+        </div>
+
+        <div class="mt-6 pt-4 border-t-2 border-[#eceae2] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Prepared By / తయారు చేసినవారు</div>
+            <div class="font-bold text-[#10152d]">Narendra Koya</div>
+            <div class="text-[11px] text-slate-600">Independent Web Developer · Hyderabad</div>
+            <div class="text-[10px] text-slate-500 mt-1.5">Verified IST: <span id="doc-footer-ts">—</span></div>
+          </div>
+          <div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Client Confirmation / క్లయింట్ అంగీకారం</div>
+            <div class="text-[11px] text-slate-600 editable-block" contenteditable="true">
+              Reply "Approved" on WhatsApp (+91 70323 59307) with Ref ID above, or sign below.
+            </div>
+            <div class="mt-3 pt-2 border-t border-dashed border-slate-300 flex justify-between text-[10px] text-slate-500">
+              <span>Name &amp; Signature</span>
+              <span>Date</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#10152d] text-[#d7f36a] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" role="status" aria-live="polite">
+    Done!
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "nk_client_tracker_v1";
+
+      const STAGES = [
+        { id: "enquiry", code: "S01", label: "1. Enquiry", te: "విచారణ", docTitleEn: "Website Enquiry Brief", docTitleTe: "వెబ్‌సైట్ అవసరాల వివరాలు" },
+        { id: "quote", code: "S02", label: "2. Quote", te: "కొటేషన్", docTitleEn: "Written Quotation & Scope", docTitleTe: "లిఖితపూర్వక కొటేషన్" },
+        { id: "follow-up", code: "S03", label: "3. Follow-Up", te: "ఫాలో-అప్", docTitleEn: "Quotation Follow-Up", docTitleTe: "కొటేషన్ ఫాలో-అప్" },
+        { id: "acceptance", code: "S04", label: "4. Acceptance", te: "అంగీకారం", docTitleEn: "Project Acceptance", docTitleTe: "పని ప్రారంభించడానికి అంగీకారం" },
+        { id: "payment", code: "S05", label: "5. Payment", te: "చెల్లింపు", docTitleEn: "Payment Request (50% Advance / Balance)", docTitleTe: "చెల్లింపు అభ్యర్థన" },
+        { id: "receipt", code: "S06", label: "6. Receipt", te: "రసీదు", docTitleEn: "Payment Receipt", docTitleTe: "చెల్లింపు రసీదు" },
+        { id: "onboarding", code: "S07", label: "7. Onboarding", te: "సమాచారం", docTitleEn: "Content & Access Checklist", docTitleTe: "పని ప్రారంభించడానికి కావాల్సిన సమాచారం" },
+        { id: "progress", code: "S08", label: "8. Progress", te: "పురోగతి", docTitleEn: "Project Progress Update", docTitleTe: "పని పురోగతి నివేదిక" },
+        { id: "review", code: "S09", label: "9. Review", te: "సమీక్ష", docTitleEn: "Website Review & Revisions", docTitleTe: "వెబ్‌సైట్ సమీక్ష & సవరణలు" },
+        { id: "launch", code: "S10", label: "10. Launch", te: "లాంచ్", docTitleEn: "Website Launch Approval", docTitleTe: "వెబ్‌సైట్ ప్రారంభించడానికి అంగీకారం" },
+        { id: "handover", code: "S11", label: "11. Handover", te: "అప్పగింత", docTitleEn: "Final Handover & Support", docTitleTe: "వెబ్‌సైట్ అప్పగింత & సహాయం" }
+      ];
+
+      const PACKAGES = {
+        starter: { name: "One-Page Starter Website", price: 4999, timeline: "5–7 days" },
+        business: { name: "Small Business Website (Up to 5 Pages)", price: 9999, timeline: "10–14 days" },
+        refresh: { name: "Website Refresh & Fixes", price: 2999, timeline: "3–5 days" },
+        custom: { name: "Custom Website Project", price: 7500, timeline: "7–10 days" }
+      };
+
+      function nowIST() {
+        const now = new Date();
+        try {
+          return new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+          }).format(now) + " IST";
+        } catch (e) {
+          return now.toLocaleString() + " IST";
+        }
+      }
+
+      function defaultClients() {
+        return [
+          {
+            id: "c_sample_1",
+            business: "Royal Cooling Solutions",
+            client: "Owner",
+            phone: "+91 93938 10057",
+            city: "Gachibowli, Hyderabad",
+            pkg: "starter",
+            price: 4999,
+            timeline: "5–7 days",
+            upi: "",
+            paymentStatus: "unpaid",
+            link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/demos/home-services/",
+            notes: "4.8★ on Google Maps (284 reviews), currently no website. Direct WhatsApp enquiry flow.",
+            currentStage: "quote",
+            completedStages: ["enquiry"],
+            logs: [
+              { stage: "enquiry", text: "Lead added & initial WhatsApp opener prepared", ts: nowIST() }
+            ]
+          },
+          {
+            id: "c_sample_2",
+            business: "Prime Dental KPHB",
+            client: "Dr. Bharath",
+            phone: "+91 83093 98094",
+            city: "Kukatpally, Hyderabad",
+            pkg: "business",
+            price: 9999,
+            timeline: "10–14 days",
+            upi: "",
+            paymentStatus: "unpaid",
+            link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/demos/clinic/",
+            notes: "Currently on free GoDaddy subdomain. Upgrade to custom .in domain + ₹0/month hosting.",
+            currentStage: "enquiry",
+            completedStages: [],
+            logs: [
+              { stage: "enquiry", text: "Lead added from Hyderabad dental search", ts: nowIST() }
+            ]
+          }
+        ];
+      }
+
+      let appState = {
+        clients: defaultClients(),
+        activeClientId: "c_sample_1",
+        lang: "both",
+        timestamp: nowIST()
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.clients) && parsed.clients.length > 0) {
+              appState.clients = parsed.clients;
+              appState.activeClientId = parsed.activeClientId || parsed.clients[0].id;
+              appState.lang = parsed.lang || "both";
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            clients: appState.clients,
+            activeClientId: appState.activeClientId,
+            lang: appState.lang
+          }));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function getActiveClient() {
+        return appState.clients.find(c => c.id === appState.activeClientId) || appState.clients[0];
+      }
+
+      function formatINR(num) {
+        return "₹" + Math.max(0, Number(num) || 0).toLocaleString("en-IN");
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // DOM elements
+      const clientPills = document.getElementById("client-pills");
+      const pipelineStats = document.getElementById("pipeline-stats");
+      const stageBar = document.getElementById("stage-bar");
+      const stageProgressBadge = document.getElementById("stage-progress-badge");
+      const activityLog = document.getElementById("activity-log");
+      const logCount = document.getElementById("log-count");
+      const toast = document.getElementById("toast");
+
+      const inBusiness = document.getElementById("in-business");
+      const inClient = document.getElementById("in-client");
+      const inPhone = document.getElementById("in-phone");
+      const inCity = document.getElementById("in-city");
+      const inPackage = document.getElementById("in-package");
+      const inPrice = document.getElementById("in-price");
+      const inTimeline = document.getElementById("in-timeline");
+      const inUpi = document.getElementById("in-upi");
+      const inPaymentStatus = document.getElementById("in-payment-status");
+      const inLink = document.getElementById("in-link");
+      const inNotes = document.getElementById("in-notes");
+      const waPreview = document.getElementById("wa-preview");
+      const btnOpenWa = document.getElementById("btn-open-wa");
+      const linkStaticEn = document.getElementById("link-static-en");
+      const linkStaticTe = document.getElementById("link-static-te");
+
+      const docBadge = document.getElementById("doc-badge");
+      const docRef = document.getElementById("doc-ref");
+      const docTimestamp = document.getElementById("doc-timestamp");
+      const docFooterTs = document.getElementById("doc-footer-ts");
+      const docBusiness = document.getElementById("doc-business");
+      const docClientLine = document.getElementById("doc-client-line");
+      const docPhone = document.getElementById("doc-phone");
+      const docPkgName = document.getElementById("doc-pkg-name");
+      const docFeeLine = document.getElementById("doc-fee-line");
+      const docAdvLine = document.getElementById("doc-adv-line");
+      const docBody = document.getElementById("doc-body");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("opacity-0", "pointer-events-none");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add("opacity-0", "pointer-events-none");
+        }, 2200);
+      }
+
+      function getStageMeta(stageId) {
+        return STAGES.find(s => s.id === stageId) || STAGES[0];
+      }
+
+      function makeRefId(stageCode) {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return "NK-" + y + m + day + "-" + stageCode;
+      }
+
+      function buildStageContent(c, stage) {
+        const total = Math.max(0, Number(c.price) || 0);
+        const adv = Math.round(total / 2);
+        const bal = total - adv;
+        const pkgName = (PACKAGES[c.pkg] || PACKAGES.starter).name;
+        const upi = c.upi ? c.upi : "[Your UPI ID]";
+        const payLabel = c.paymentStatus === "full"
+          ? "100% Paid in Full (" + formatINR(total) + ")"
+          : c.paymentStatus === "advance"
+            ? "50% Advance Received (" + formatINR(adv) + ") · Balance Due: " + formatINR(bal)
+            : "Pending — 50% Advance (" + formatINR(adv) + ") to start";
+
+        const enMap = {
+          enquiry: `<p class="editable-block" contenteditable="true">Initial website enquiry brief for <strong>${esc(c.business)}</strong> (${esc(c.city)}). Goal: launch a fast, mobile-friendly website so local customers can check services and message on WhatsApp in one tap.</p>
+            <div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-3.5 editable-block" contenteditable="true">
+              <strong>Recommended Package:</strong> ${esc(pkgName)} (${formatINR(total)}, ${esc(c.timeline)})<br>
+              <strong>Sample Demo Link:</strong> ${esc(c.link)}<br>
+              <strong>Notes:</strong> ${esc(c.notes)}
+            </div>`,
+          quote: `<table class="w-full text-xs border-collapse border border-[#e4e2da]">
+              <thead><tr class="bg-[#10152d] text-white text-left"><th class="p-2">Deliverable</th><th class="p-2">Scope</th><th class="p-2 text-right">Fee</th></tr></thead>
+              <tbody class="divide-y divide-[#eceae2]">
+                <tr class="editable-block" contenteditable="true"><td class="p-2 font-semibold">${esc(pkgName)}</td><td class="p-2">Mobile-friendly build, WhatsApp CTA, basic SEO, 2 revision rounds. ${esc(c.notes)}</td><td class="p-2 text-right font-bold">${formatINR(total)}</td></tr>
+                <tr class="editable-block" contenteditable="true"><td class="p-2 font-semibold">Static Cloud Hosting + SSL</td><td class="p-2">Cloudflare Pages / Netlify setup (no monthly hosting fee)</td><td class="p-2 text-right font-semibold text-emerald-700">₹0 (Free)</td></tr>
+                <tr class="bg-[#fbfaf7] font-bold"><td class="p-2" colspan="2">Total One-Time Fee (Domain paid directly by client at actuals)</td><td class="p-2 text-right">${formatINR(total)}</td></tr>
+              </tbody>
+            </table>
+            <p class="text-xs editable-block" contenteditable="true"><strong>Payment Terms:</strong> 50% Advance (${formatINR(adv)}) to start · 50% Balance (${formatINR(bal)}) before final launch · UPI: <strong>${esc(upi)}</strong>.</p>`,
+          "follow-up": `<p class="editable-block" contenteditable="true">Polite follow-up on the written quotation shared for <strong>${esc(c.business)}</strong> (${esc(pkgName)} — ${formatINR(total)}, delivery ${esc(c.timeline)}). Please let me know if you have any questions or would like to adjust the scope.</p>
+            <p class="text-xs text-slate-600 editable-block" contenteditable="true">Sample Demo: ${esc(c.link)} · Status: ${esc(payLabel)}</p>`,
+          acceptance: `<p class="editable-block" contenteditable="true">This confirms acceptance of the written quotation for <strong>${esc(c.business)}</strong>: <strong>${esc(pkgName)}</strong> at <strong>${formatINR(total)}</strong> one-time (${esc(c.timeline)}, 2 revision rounds included, domain paid separately at actuals).</p>`,
+          payment: `<div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div><strong>Payment Request for:</strong> ${esc(c.business)} (${esc(pkgName)})</div>
+              <div><strong>Current Status:</strong> ${esc(payLabel)}</div>
+              <div><strong>UPI ID:</strong> ${esc(upi)}</div>
+              <div class="text-xs text-slate-600">Please share the UPI transaction reference screenshot on WhatsApp (+91 70323 59307). A stamped receipt will be issued immediately after verification.</div>
+            </div>`,
+          receipt: `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div class="font-bold text-emerald-900">Payment Receipt Confirmed</div>
+              <div><strong>Received From:</strong> ${esc(c.client)} (${esc(c.business)})</div>
+              <div><strong>Payment Status:</strong> ${esc(payLabel)}</div>
+              <div><strong>Project:</strong> ${esc(pkgName)} · Total Agreed Fee: ${formatINR(total)}</div>
+            </div>`,
+          onboarding: `<p class="editable-block" contenteditable="true">To start building the website for <strong>${esc(c.business)}</strong>, please share these items on WhatsApp:</p>
+            <ul class="list-disc pl-5 space-y-1 text-slate-700 editable-block" contenteditable="true">
+              <li>Business logo &amp; preferred colors</li>
+              <li>4–6 real photos of your business/services</li>
+              <li>Services list, timings, exact address &amp; Google Maps link</li>
+              <li>WhatsApp &amp; phone number to display on the site</li>
+            </ul>`,
+          progress: `<p class="editable-block" contenteditable="true">Progress update for <strong>${esc(c.business)}</strong>: Layout, mobile responsiveness, WhatsApp enquiry button, and SEO metadata are ready for preview.</p>
+            <div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-3.5 editable-block" contenteditable="true">
+              <strong>Live Preview Link:</strong> ${esc(c.link)}<br>
+              <strong>Notes:</strong> ${esc(c.notes)}
+            </div>`,
+          review: `<p class="editable-block" contenteditable="true">Please review <strong>${esc(c.link)}</strong> on your phone and send one consolidated list of any text, photo, or pricing edits (2 revision rounds are included in your package).</p>`,
+          launch: `<p class="editable-block" contenteditable="true">All agreed revisions for <strong>${esc(c.business)}</strong> are complete. Once you confirm launch approval and final balance (${formatINR(bal)}), your site will be connected to your domain and published live.</p>`,
+          handover: `<div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div><strong>Live Website URL:</strong> ${esc(c.link)}</div>
+              <div><strong>Hosting &amp; SSL:</strong> Static Cloud Hosting (₹0/month) with active HTTPS</div>
+              <div><strong>Ownership:</strong> Full source code &amp; domain ownership remain 100% with ${esc(c.business)}</div>
+              <div><strong>Payment Status:</strong> ${esc(payLabel)}</div>
+              <div class="text-xs text-slate-600">Minor bug fixes within 14 days of launch are included free of charge.</div>
+            </div>`
+        };
+
+        const teMap = {
+          enquiry: `<p class="editable-block" contenteditable="true"><strong>${esc(c.business)}</strong> (${esc(c.city)}) కోసం వెబ్‌సైట్ అవసరాల సారాంశం. కస్టమర్లు మీ సర్వీసులు సులభంగా చూసి, ఒకే క్లిక్‌తో WhatsApp లో మెసేజ్ చేసేలా ఫాస్ట్ మొబైల్-ఫ్రెండ్లీ వెబ్‌సైట్ ప్లాన్.</p>
+            <div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-3.5 editable-block" contenteditable="true">
+              <strong>సూచించిన ప్యాకేజీ:</strong> ${esc(pkgName)} (${formatINR(total)}, ${esc(c.timeline)})<br>
+              <strong>శాంపిల్ డెమో లింక్:</strong> ${esc(c.link)}
+            </div>`,
+          quote: `<div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div><strong>ప్యాకేజీ:</strong> ${esc(pkgName)} — <strong>${formatINR(total)}</strong> (వన్-టైమ్, 2 రౌండ్ల రివిజన్లు)</div>
+              <div><strong>హోస్టింగ్:</strong> ఉచిత క్లౌడ్ హోస్టింగ్ + SSL (₹0/నెల) · డొమైన్ క్లయింట్ పేరు మీద (~₹650–₹1,000/సంవత్సరం)</div>
+              <div><strong>చెల్లింపు:</strong> పని ప్రారంభించడానికి 50% అడ్వాన్స్ (<strong>${formatINR(adv)}</strong>), లాంచ్ ముందు 50% బ్యాలెన్స్ (<strong>${formatINR(bal)}</strong>) · UPI: <strong>${esc(upi)}</strong></div>
+            </div>`,
+          "follow-up": `<p class="editable-block" contenteditable="true"><strong>${esc(c.business)}</strong> వెబ్‌సైట్ కొటేషన్ (${formatINR(total)}) పై చిన్న ఫాలో-అప్. ఏవైనా సందేహాలు ఉన్నా లేదా మార్పులు కావాలన్నా WhatsApp లో తెలియజేయండి.</p>`,
+          acceptance: `<p class="editable-block" contenteditable="true"><strong>${esc(c.business)}</strong> కోసం ఇచ్చిన కొటేషన్ (${esc(pkgName)} — ${formatINR(total)}, ${esc(c.timeline)}, 2 రివిజన్ రౌండ్లు) అంగీకరించబడింది.</p>`,
+          payment: `<div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div><strong>చెల్లింపు అభ్యర్థన:</strong> ${esc(c.business)} (${esc(pkgName)})</div>
+              <div><strong>మొత్తం వివరాలు:</strong> 50% అడ్వాన్స్ ${formatINR(adv)} / బ్యాలెన్స్ ${formatINR(bal)} · UPI: <strong>${esc(upi)}</strong></div>
+              <div class="text-xs text-slate-600">పేమెంట్ చేసిన తర్వాత స్క్రీన్‌షాట్ WhatsApp (+91 70323 59307) లో పంపండి, వెంటనే రసీదు పంపిస్తాను.</div>
+            </div>`,
+          receipt: `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div class="font-bold text-emerald-900">చెల్లింపు రసీదు నిర్ధారించబడింది</div>
+              <div><strong>క్లయింట్:</strong> ${esc(c.client)} (${esc(c.business)})</div>
+              <div><strong>స్టేటస్:</strong> ${esc(payLabel)}</div>
+            </div>`,
+          onboarding: `<p class="editable-block" contenteditable="true">పని ప్రారంభించడానికి మీ లోగో, 4–6 ఫోటోలు, సర్వీసుల లిస్ట్, టైమింగ్స్, Google Maps లింక్ మరియు WhatsApp నంబర్ పంపండి.</p>`,
+          progress: `<p class="editable-block" contenteditable="true"><strong>${esc(c.business)}</strong> వెబ్‌సైట్ ప్రివ్యూ సిద్ధమైంది! లింక్: <strong>${esc(c.link)}</strong> — మీ ఫోన్‌లో ఓపెన్ చేసి పరిశీలించండి.</p>`,
+          review: `<p class="editable-block" contenteditable="true"><strong>${esc(c.link)}</strong> ను ఫోన్‌లో చూసి, ఏవైనా టెక్స్ట్/ఫోటో మార్పులు ఉంటే ఒకే లిస్ట్‌లో WhatsApp లో పంపండి (2 రౌండ్ల రివిజన్లు ఉన్నాయి).</p>`,
+          launch: `<p class="editable-block" contenteditable="true">అన్ని మార్పులు పూర్తయ్యాయి. మీరు ఓకే చెప్పి బ్యాలెన్స్ (${formatINR(bal)}) పూర్తి చేయగానే వెబ్‌సైట్ లైవ్ చేస్తాము.</p>`,
+          handover: `<div class="bg-[#fbfaf7] border border-[#e4e2da] rounded-xl p-4 space-y-1.5 editable-block" contenteditable="true">
+              <div><strong>లైవ్ లింక్:</strong> ${esc(c.link)}</div>
+              <div><strong>హోస్టింగ్:</strong> ఉచిత క్లౌడ్ హోస్టింగ్ (₹0/నెల) + SSL యాక్టివ్</div>
+              <div><strong>యాజమాన్యం:</strong> పూర్తి సోర్స్ కోడ్ &amp; డొమైన్ 100% ${esc(c.business)} పేరు మీద ఉంటాయి.</div>
+            </div>`
+        };
+
+        const enHtml = `<div class="space-y-2.5"><h3 class="text-base font-extrabold text-[#10152d]">${esc(stage.docTitleEn)}</h3>${enMap[stage.id]}</div>`;
+        const teHtml = `<div class="font-telugu space-y-2.5"><h3 class="text-base font-bold text-[#10152d]">${esc(stage.docTitleTe)}</h3>${teMap[stage.id]}</div>`;
+        return { enHtml, teHtml };
+      }
+
+      function buildWaMsg(c, stage, refId) {
+        const total = formatINR(c.price);
+        const adv = formatINR(Math.round((Number(c.price) || 0) / 2));
+        const isTe = appState.lang === "te";
+        if (stage.id === "enquiry") {
+          return isTe
+            ? `Namaskaram ${c.business} garu! Google Maps lo mee reviews chusanu — chala bagunnayi. Mee business kosam ${total} tho 5–7 days lo mobile-friendly website (₹0 monthly hosting) build chestanu. Sample demo: ${c.link} — 5 mins matladudama?`
+            : `Hi ${c.client}, I saw great reviews for ${c.business} on Google Maps! I build fast, mobile-friendly websites for Hyderabad small businesses starting at ${total} (₹0/month hosting). Sample demo: ${c.link} — open to a quick 5-min chat?`;
+        }
+        if (stage.id === "quote") {
+          return isTe
+            ? `Namaskaram ${c.client} garu, ${c.business} website kosam written quotation PDF (${refId}) pampistunnanu. Fee: ${total} (50% advance ${adv}, delivery ${c.timeline}, ₹0 monthly hosting). Okay aithe reply ivvandi!`
+            : `Hi ${c.client}, sharing the written quotation PDF (${refId}) for ${c.business}. Fee: ${total} (50% advance ${adv}, timeline ${c.timeline}, ₹0/month hosting). Let me know once approved!`;
+        }
+        if (stage.id === "follow-up") {
+          return isTe
+            ? `Namaskaram ${c.client} garu, ${c.business} website quotation/demo chusara? Emaina questions unte cheppandi, lekapothe no problem at all!`
+            : `Hi ${c.client}, just following up on the quotation/demo for ${c.business}. Happy to answer any quick questions whenever you're free!`;
+        }
+        if (stage.id === "payment" || stage.id === "onboarding") {
+          const upiTxt = c.upi ? ` UPI: ${c.upi}` : "";
+          return isTe
+            ? `Thank you ${c.client} garu! ${c.business} website work start cheyadaniki ${stage.label} PDF (${refId}) attach chestunnanu. 50% advance (${adv})${upiTxt} & mee logo/photos/services list ikkada pampandi.`
+            : `Thanks ${c.client}! Attaching the ${stage.docTitleEn} PDF (${refId}) for ${c.business}. Please share the 50% advance (${adv})${upiTxt} along with your logo, photos & services list here.`;
+        }
+        return isTe
+          ? `Namaskaram ${c.client} garu, ${c.business} website ki sambandinchi ${stage.docTitleTe} PDF (${refId}) ikkada attach chestunnanu. Link: ${c.link}`
+          : `Hi ${c.client}, sharing the ${stage.docTitleEn} PDF (${refId}) for ${c.business}. Link: ${c.link}`;
+      }
+
+      function render() {
+        const c = getActiveClient();
+        const stage = getStageMeta(c.currentStage);
+        const refId = makeRefId(stage.code);
+        const total = Math.max(0, Number(c.price) || 0);
+        const adv = Math.round(total / 2);
+        const bal = total - adv;
+        const pkgName = (PACKAGES[c.pkg] || PACKAGES.starter).name;
+
+        // Language pills
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+          const active = btn.dataset.lang === appState.lang;
+          btn.className = "lang-btn px-2.5 py-1.5 text-xs rounded-md transition " +
+            (btn.dataset.lang === "te" ? "font-telugu " : "") +
+            (active ? "bg-[#d7f36a] text-[#10152d] font-bold" : "bg-white/10 text-slate-200 hover:bg-white/20");
+        });
+
+        // Client switcher pills
+        clientPills.innerHTML = "";
+        appState.clients.forEach(cl => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isActive = cl.id === c.id;
+          const doneCount = (cl.completedStages || []).length;
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold border transition " +
+            (isActive ? "bg-[#10152d] text-white border-[#10152d]" : "bg-white text-slate-700 border-[#dcd9cf] hover:border-[#10152d]");
+          btn.textContent = cl.business + " (" + doneCount + "/11)";
+          btn.addEventListener("click", function () {
+            appState.activeClientId = cl.id;
+            saveState();
+            render();
+          });
+          clientPills.appendChild(btn);
+        });
+
+        const totalClients = appState.clients.length;
+        const paidCount = appState.clients.filter(x => x.paymentStatus !== "unpaid").length;
+        pipelineStats.textContent = totalClients + " tracked · " + paidCount + " paying";
+
+        // 11-stage cycle bar
+        stageBar.innerHTML = "";
+        const doneSet = new Set(c.completedStages || []);
+        stageProgressBadge.textContent = doneSet.size + " / 11 Completed";
+        STAGES.forEach(st => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isCurrent = st.id === c.currentStage;
+          const isDone = doneSet.has(st.id);
+          let cls = "shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ";
+          if (isCurrent) {
+            cls += "bg-[#10152d] text-[#d7f36a] border-[#10152d]";
+          } else if (isDone) {
+            cls += "bg-emerald-50 text-emerald-800 border-emerald-300 hover:border-emerald-500";
+          } else {
+            cls += "bg-white text-slate-700 border-[#dcd9cf] hover:border-[#10152d]";
+          }
+          btn.className = cls;
+          btn.textContent = (isDone ? "✓ " : "") + st.label;
+          btn.addEventListener("click", function () {
+            c.currentStage = st.id;
+            appState.timestamp = nowIST();
+            saveState();
+            render();
+          });
+          stageBar.appendChild(btn);
+        });
+
+        // Populate inputs
+        inBusiness.value = c.business;
+        inClient.value = c.client;
+        inPhone.value = c.phone;
+        inCity.value = c.city;
+        inPackage.value = c.pkg;
+        inPrice.value = c.price;
+        inTimeline.value = c.timeline;
+        inUpi.value = c.upi || "";
+        inPaymentStatus.value = c.paymentStatus || "unpaid";
+        inLink.value = c.link;
+        inNotes.value = c.notes;
+
+        // Static repo doc links matching current stage
+        linkStaticEn.href = "https://narendrakoya999.github.io/narendra-koya-web-development-services/client-documents/index.html#" + stage.id;
+        linkStaticTe.href = "https://narendrakoya999.github.io/narendra-koya-web-development-services/client-documents/te.html#" + stage.id;
+
+        // Document header & meta
+        docBadge.textContent = stage.code + " · " + stage.docTitleEn.toUpperCase();
+        docRef.textContent = refId;
+        docTimestamp.textContent = appState.timestamp;
+        docFooterTs.textContent = appState.timestamp;
+        docBusiness.textContent = c.business;
+        docClientLine.textContent = "Attn: " + c.client + " · " + c.city;
+        docPhone.textContent = "Phone: " + c.phone;
+        docPkgName.textContent = pkgName;
+        docFeeLine.textContent = "Fee: " + formatINR(total) + " (One-time) · Timeline: " + c.timeline;
+        docAdvLine.textContent = "50% Advance: " + formatINR(adv) + " · 50% Balance: " + formatINR(bal);
+
+        // Document body
+        const content = buildStageContent(c, stage);
+        if (appState.lang === "en") {
+          docBody.innerHTML = content.enHtml;
+        } else if (appState.lang === "te") {
+          docBody.innerHTML = content.teHtml;
+        } else {
+          docBody.innerHTML = content.enHtml + '<div class="my-4 border-t border-dashed border-[#dcd9cf]"></div>' + content.teHtml;
+        }
+
+        // WhatsApp preview
+        const waText = buildWaMsg(c, stage, refId);
+        waPreview.value = waText;
+        const cleanDigits = (c.phone || "").replace(/[^\d]/g, "");
+        btnOpenWa.href = "https://wa.me/" + (cleanDigits.length >= 10 ? cleanDigits : "") + "?text=" + encodeURIComponent(waText);
+
+        // Activity log
+        const logs = c.logs || [];
+        logCount.textContent = logs.length + " event" + (logs.length === 1 ? "" : "s");
+        activityLog.innerHTML = "";
+        logs.slice().reverse().forEach(entry => {
+          const li = document.createElement("li");
+          li.className = "p-2 rounded-lg bg-[#fbfaf7] border border-[#eceae2]";
+          li.innerHTML = `<div class="font-semibold text-[#10152d]">${esc(entry.text)}</div><div class="text-[10px] text-slate-500">${esc(entry.ts)}</div>`;
+          activityLog.appendChild(li);
+        });
+      }
+
+      function syncInputsToClient() {
+        const c = getActiveClient();
+        c.business = inBusiness.value;
+        c.client = inClient.value;
+        c.phone = inPhone.value;
+        c.city = inCity.value;
+        c.price = Number(inPrice.value) || 0;
+        c.timeline = inTimeline.value;
+        c.upi = inUpi.value;
+        c.paymentStatus = inPaymentStatus.value;
+        c.link = inLink.value;
+        c.notes = inNotes.value;
+        appState.timestamp = nowIST();
+        saveState();
+        render();
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("WhatsApp message copied!")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("WhatsApp message copied!"); } catch (e) { showToast("Copy manually."); }
+        document.body.removeChild(ta);
+      }
+
+      // Wire controls
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+          appState.lang = btn.dataset.lang;
+          saveState();
+          render();
+        });
+      });
+
+      inPackage.addEventListener("change", function () {
+        const c = getActiveClient();
+        c.pkg = inPackage.value;
+        const p = PACKAGES[c.pkg];
+        if (p) {
+          c.price = p.price;
+          c.timeline = p.timeline;
+        }
+        saveState();
+        render();
+      });
+
+      [inBusiness, inClient, inPhone, inCity, inPrice, inTimeline, inUpi, inPaymentStatus, inLink, inNotes].forEach(el => {
+        el.addEventListener("input", syncInputsToClient);
+      });
+
+      document.getElementById("btn-mark-done").addEventListener("click", function () {
+        const c = getActiveClient();
+        const st = getStageMeta(c.currentStage);
+        if (!c.completedStages.includes(st.id)) {
+          c.completedStages.push(st.id);
+        }
+        const ts = nowIST();
+        appState.timestamp = ts;
+        c.logs.push({ stage: st.id, text: "Completed " + st.label + " (" + st.docTitleEn + ")", ts });
+        saveState();
+        render();
+        showToast(st.label + " marked done with IST timestamp!");
+      });
+
+      document.getElementById("btn-next-stage").addEventListener("click", function () {
+        const c = getActiveClient();
+        const idx = STAGES.findIndex(s => s.id === c.currentStage);
+        if (idx >= 0 && idx < STAGES.length - 1) {
+          if (!c.completedStages.includes(STAGES[idx].id)) {
+            c.completedStages.push(STAGES[idx].id);
+          }
+          c.currentStage = STAGES[idx + 1].id;
+          const ts = nowIST();
+          appState.timestamp = ts;
+          c.logs.push({ stage: c.currentStage, text: "Moved to " + STAGES[idx + 1].label, ts });
+          saveState();
+          render();
+          showToast("Advanced to " + STAGES[idx + 1].label);
+        } else {
+          showToast("Already at final stage (11. Handover)!");
+        }
+      });
+
+      document.getElementById("btn-add-client").addEventListener("click", function () {
+        const id = "c_" + Date.now();
+        const ts = nowIST();
+        appState.clients.push({
+          id,
+          business: "New Business Lead",
+          client: "Owner",
+          phone: "+91 ",
+          city: "Hyderabad",
+          pkg: "starter",
+          price: 4999,
+          timeline: "5–7 days",
+          upi: "",
+          paymentStatus: "unpaid",
+          link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/",
+          notes: "Added from daily Hyderabad leads brief.",
+          currentStage: "enquiry",
+          completedStages: [],
+          logs: [{ stage: "enquiry", text: "New lead created", ts }]
+        });
+        appState.activeClientId = id;
+        appState.timestamp = ts;
+        saveState();
+        render();
+        inBusiness.focus();
+        inBusiness.select();
+        showToast("New client added!");
+      });
+
+      document.getElementById("btn-delete-client").addEventListener("click", function () {
+        if (appState.clients.length <= 1) {
+          showToast("Keep at least one client in the tracker.");
+          return;
+        }
+        const c = getActiveClient();
+        appState.clients = appState.clients.filter(x => x.id !== c.id);
+        appState.activeClientId = appState.clients[0].id;
+        saveState();
+        render();
+        showToast("Removed " + c.business);
+      });
+
+      document.getElementById("btn-refresh-time").addEventListener("click", function () {
+        appState.timestamp = nowIST();
+        render();
+        showToast("IST timestamp refreshed!");
+      });
+
+      document.getElementById("btn-reset-doc").addEventListener("click", function () {
+        render();
+        showToast("Document reset to current fields.");
+      });
+
+      document.getElementById("btn-copy-wa").addEventListener("click", function () {
+        copyToClipboard(waPreview.value);
+      });
+
+      document.getElementById("btn-print-pdf").addEventListener("click", function () {
+        const c = getActiveClient();
+        const st = getStageMeta(c.currentStage);
+        appState.timestamp = nowIST();
+        c.logs.push({ stage: st.id, text: "Exported PDF for " + st.label, ts: appState.timestamp });
+        saveState();
+        render();
+        window.print();
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify({ clients: appState.clients, exportedAt: nowIST() }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "narendra-client-tracker-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON downloaded!");
+      });
+
+      document.getElementById("input-import-json").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (Array.isArray(parsed.clients) && parsed.clients.length > 0) {
+              appState.clients = parsed.clients;
+              appState.activeClientId = parsed.clients[0].id;
+              saveState();
+              render();
+              showToast("Imported " + parsed.clients.length + " clients!");
+            } else {
+              showToast("Invalid backup JSON file.");
+            }
+          } catch (err) {
+            showToast("Could not read JSON file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
