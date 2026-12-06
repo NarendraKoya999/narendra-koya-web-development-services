@@ -17,7 +17,7 @@ Please review this brief and let me know what else you need for a written quote.
 Narendra Koya prepared this quotation for [client and business] on [day month year]. Quote reference: [reference]. Valid until: [date].
 ### Deliverables
 Project and package: [name]. Business goal: [goal].
-If you choose the advertised INR One-page Starter, the one-time fee is INR 4,999 for one mobile-friendly page, up to five sections, a call or email link and one revision round. For another currency or package, use the amount agreed below.
+If you choose the advertised INR One-Page Starter, the one-time fee is INR 4,999 for one mobile-friendly page, up to five sections, direct WhatsApp/call/email links, ₹0/month static hosting setup guidance, and two revision rounds. For the Small Business Website (INR 9,999) or another package, use the amount agreed below.
 Pages or sections included: [list]. Enquiry route: [call / email / other agreed route].
 Client supplies: [approved text, images, logo]. Revision rounds included: [number].
 ### Fees and schedule
