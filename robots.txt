@@ -1,5 +1,5 @@
-
 User-agent: *
 Allow: /narendra-koya-web-development-services/
+Disallow: /narendra-koya-web-development-services/tools/
 
 Sitemap: https://narendrakoya999.github.io/narendra-koya-web-development-services/sitemap.xml
