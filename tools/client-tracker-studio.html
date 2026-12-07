@@ -664,31 +664,39 @@
       function buildWaMsg(c, stage, refId) {
         const total = formatINR(c.price);
         const adv = formatINR(Math.round((Number(c.price) || 0) / 2));
+        const bal = formatINR((Math.max(0, Number(c.price) || 0)) - Math.round((Number(c.price) || 0) / 2));
         const isTe = appState.lang === "te";
-        if (stage.id === "enquiry") {
-          return isTe
-            ? `Namaskaram ${c.business} garu! Google Maps lo mee reviews chusanu — chala bagunnayi. Mee business kosam ${total} tho 5–7 days lo mobile-friendly website (₹0 monthly hosting) build chestanu. Sample demo: ${c.link} — 5 mins matladudama?`
-            : `Hi ${c.client}, I saw great reviews for ${c.business} on Google Maps! I build fast, mobile-friendly websites for Hyderabad small businesses starting at ${total} (₹0/month hosting). Sample demo: ${c.link} — open to a quick 5-min chat?`;
-        }
-        if (stage.id === "quote") {
-          return isTe
-            ? `Namaskaram ${c.client} garu, ${c.business} website kosam written quotation PDF (${refId}) pampistunnanu. Fee: ${total} (50% advance ${adv}, delivery ${c.timeline}, ₹0 monthly hosting). Okay aithe reply ivvandi!`
-            : `Hi ${c.client}, sharing the written quotation PDF (${refId}) for ${c.business}. Fee: ${total} (50% advance ${adv}, timeline ${c.timeline}, ₹0/month hosting). Let me know once approved!`;
-        }
-        if (stage.id === "follow-up") {
-          return isTe
-            ? `Namaskaram ${c.client} garu, ${c.business} website quotation/demo chusara? Emaina questions unte cheppandi, lekapothe no problem at all!`
-            : `Hi ${c.client}, just following up on the quotation/demo for ${c.business}. Happy to answer any quick questions whenever you're free!`;
-        }
-        if (stage.id === "payment" || stage.id === "onboarding") {
-          const upiTxt = c.upi ? ` UPI: ${c.upi}` : "";
-          return isTe
-            ? `Thank you ${c.client} garu! ${c.business} website work start cheyadaniki ${stage.label} PDF (${refId}) attach chestunnanu. 50% advance (${adv})${upiTxt} & mee logo/photos/services list ikkada pampandi.`
-            : `Thanks ${c.client}! Attaching the ${stage.docTitleEn} PDF (${refId}) for ${c.business}. Please share the 50% advance (${adv})${upiTxt} along with your logo, photos & services list here.`;
-        }
-        return isTe
-          ? `Namaskaram ${c.client} garu, ${c.business} website ki sambandinchi ${stage.docTitleTe} PDF (${refId}) ikkada attach chestunnanu. Link: ${c.link}`
-          : `Hi ${c.client}, sharing the ${stage.docTitleEn} PDF (${refId}) for ${c.business}. Link: ${c.link}`;
+        const upiTxt = c.upi ? ` UPI: ${c.upi}` : "";
+
+        const teMsgs = {
+          enquiry: `Namaskaram ${c.business} garu! Google Maps lo mee reviews chusanu — chala bagunnayi. Kaani mee business ki dedicated website ledu. Nenu Hyderabad web developer ni — ${total} one-time fee tho (₹0/month hosting) ${c.timeline} lo mobile-friendly website build chestanu. Sample demo: ${c.link}. Vivaralu ikkada WhatsApp lo share cheyamantara?`,
+          quote: `Namaskaram ${c.client} garu, ${c.business} website kosam written quotation PDF (${refId}) pampistunnanu. Fee: ${total} (50% advance ${adv}, delivery ${c.timeline}, ₹0 monthly hosting). Idi okay aithe "Approved" ani reply ivvandi, start cheddam!`,
+          "follow-up": `Namaskaram ${c.client} garu, ${c.business} website quotation/demo okasari chusara? Emaina doubts unte ikkade WhatsApp lo message or voice note pampandi, lekapothe no problem at all!`,
+          acceptance: `Thank you ${c.client} garu! ${c.business} website project acceptance PDF (${refId}) ikkada attach chestunnanu. Scope & ${c.timeline} timeline confirm ayyayi — next 50% advance & details pampistanu.`,
+          payment: `Namaskaram ${c.client} garu, ${c.business} website work start cheyadaniki 50% advance (${adv}) / balance (${bal}) payment request PDF (${refId}) pampistunnanu.${upiTxt} Payment chesinaka screenshot ikkada share cheyandi.`,
+          receipt: `Thank you ${c.client} garu! Mee payment andindi. Stamped Payment Receipt PDF (${refId}) ikkada attach chestunnanu — ippudu website work start chestunnanu!`,
+          onboarding: `Thank you ${c.client} garu! Work start cheyadaniki ee details ikkada WhatsApp lo pampandi: 1) Logo 2) 4–5 business photos 3) Services & timings 4) Google Maps link. Onboarding checklist PDF (${refId}) attached.`,
+          progress: `Namaskaram ${c.client} garu, ${c.business} website first preview ready ayindi! Mee phone lo open chesi chudandi: ${c.link}. Progress update PDF (${refId}) attached.`,
+          review: `Namaskaram ${c.client} garu, ${c.link} lo text, photos, or timings emaina marchalante anni okkesari ikkada WhatsApp lo list pampandi (2 revision rounds included). Review PDF (${refId}) attached.`,
+          launch: `Namaskaram ${c.client} garu, anni changes complete ayyayi! Final preview (${c.link}) okay aithe "Launch Approved" ani reply ichi balance ${bal} complete cheyandi — live chestanu. Launch PDF (${refId}) attached.`,
+          handover: `Congratulations ${c.client} garu! ${c.business} website officially live ayindi: ${c.link}. Final handover & ownership PDF (${refId}) attached. 14 days free minor fixes untayi — thank you so much!`
+        };
+
+        const enMsgs = {
+          enquiry: `Hello ${c.business} team, I saw your great reviews on Google Maps and noticed there's no website linked yet. I'm Narendra, a Hyderabad web developer. I build fast, mobile-friendly websites at ${total} one-time (with ₹0/month hosting) in ${c.timeline}. Sample demo: ${c.link}. Would you like me to share package details here on WhatsApp?`,
+          quote: `Hi ${c.client}, sharing the written quotation PDF (${refId}) for ${c.business}. Fee: ${total} (50% advance ${adv}, delivery ${c.timeline}, ₹0/month hosting). Reply "Approved" here whenever you're ready to start!`,
+          "follow-up": `Hi ${c.client}, just following up in case my earlier message got buried. Did you get a chance to check the demo/quote for ${c.business}? Feel free to reply by text or voice note anytime!`,
+          acceptance: `Thanks ${c.client}! Attaching the Project Acceptance PDF (${refId}) confirming scope and ${c.timeline} delivery for ${c.business}. Sharing kickoff & advance details next.`,
+          payment: `Hi ${c.client}, sharing the payment request PDF (${refId}) for ${c.business} (50% advance ${adv} / balance ${bal}).${upiTxt} Please share the screenshot here on WhatsApp once done.`,
+          receipt: `Thank you ${c.client}! Payment received and verified. Attaching your Payment Receipt PDF (${refId})—starting development right away!`,
+          onboarding: `Thanks ${c.client}! To kick off ${c.business}, please send these right here on WhatsApp: 1) Logo 2) 4–5 photos 3) Services & timings 4) Google Maps link. Checklist PDF (${refId}) attached.`,
+          progress: `Hi ${c.client}, the first live preview for ${c.business} is ready! Check it on your phone: ${c.link}. Progress update PDF (${refId}) attached.`,
+          review: `Hi ${c.client}, please review ${c.link} on your phone and reply here with one list of any text, photo, or pricing edits (2 revision rounds included). Review PDF (${refId}) attached.`,
+          launch: `Hi ${c.client}, all requested edits are complete! Once you confirm ${c.link} and clear the final balance (${bal}), we'll publish live. Launch approval PDF (${refId}) attached.`,
+          handover: `Congratulations ${c.client}! ${c.business} is officially live at ${c.link}. Attaching your Final Handover & Receipt PDF (${refId}). Minor fixes within 14 days are free—thank you!`
+        };
+
+        return isTe ? (teMsgs[stage.id] || teMsgs.quote) : (enMsgs[stage.id] || enMsgs.quote);
       }
 
       function render() {
