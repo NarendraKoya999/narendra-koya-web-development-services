@@ -89,6 +89,21 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <style>[hidden]{display:none!important}</style>
+  <section id="gate" class="max-w-lg mx-auto p-6">
+    <h1 class="font-bold text-xl">Client Tracker · Owner sign in</h1>
+    <form id="login" class="grid gap-3 py-4">
+      <label>Email <input class="border p-2" type="email" name="email" required autocomplete="username"></label>
+      <label>Password <input class="border p-2" type="password" name="password" required autocomplete="current-password"></label>
+      <button class="bg-slate-900 text-white rounded p-2">Sign in</button>
+    </form>
+    <p id="login-status" role="status"></p>
+  </section>
+  <div id="workspace" hidden>
+  <div class="no-print flex gap-4 p-2 flex-wrap">
+    <span id="sync-status" role="status"></span><button id="retry" hidden>Retry save</button>
+    <button id="legacy">Import from this browser</button><button id="logout">Sign out</button>
+  </div>
   <!-- TOP BAR -->
   <header class="no-print bg-[#10152d] text-white border-b border-white/10 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -360,6 +375,10 @@
     Done!
   </div>
 
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="tracker-config.js"></script>
+  <script src="tracker-cloud.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = "nk_client_tracker_v1";
@@ -403,82 +422,13 @@
         }
       }
 
-      function defaultClients() {
-        return [
-          {
-            id: "c_sample_1",
-            business: "Royal Cooling Solutions",
-            client: "Owner",
-            phone: "+91 93938 10057",
-            city: "Gachibowli, Hyderabad",
-            pkg: "starter",
-            price: 4999,
-            timeline: "5–7 days",
-            upi: "",
-            paymentStatus: "unpaid",
-            link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/demos/home-services/",
-            notes: "4.8★ on Google Maps (284 reviews), currently no website. Direct WhatsApp enquiry flow.",
-            currentStage: "quote",
-            completedStages: ["enquiry"],
-            logs: [
-              { stage: "enquiry", text: "Lead added & initial WhatsApp opener prepared", ts: nowIST() }
-            ]
-          },
-          {
-            id: "c_sample_2",
-            business: "Prime Dental KPHB",
-            client: "Dr. Bharath",
-            phone: "+91 83093 98094",
-            city: "Kukatpally, Hyderabad",
-            pkg: "business",
-            price: 9999,
-            timeline: "10–14 days",
-            upi: "",
-            paymentStatus: "unpaid",
-            link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/demos/clinic/",
-            notes: "Currently on free GoDaddy subdomain. Upgrade to custom .in domain + ₹0/month hosting.",
-            currentStage: "enquiry",
-            completedStages: [],
-            logs: [
-              { stage: "enquiry", text: "Lead added from Hyderabad dental search", ts: nowIST() }
-            ]
-          }
-        ];
-      }
-
-      let appState = {
-        clients: defaultClients(),
-        activeClientId: "c_sample_1",
-        lang: "both",
-        timestamp: nowIST()
-      };
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.clients) && parsed.clients.length > 0) {
-              appState.clients = parsed.clients;
-              appState.activeClientId = parsed.activeClientId || parsed.clients[0].id;
-              appState.lang = parsed.lang || "both";
-            }
-          }
-        } catch (e) {
-          // Ignore storage errors in restricted environments
-        }
-      }
-
+      const appState = { clients: [], activeClientId: null, lang: "both", timestamp: nowIST() };
+      const byId = id => document.getElementById(id);
+      let store;
+      let db;
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            clients: appState.clients,
-            activeClientId: appState.activeClientId,
-            lang: appState.lang
-          }));
-        } catch (e) {
-          // Ignore storage errors
-        }
+        const client = getActiveClient();
+        if (client) store.queue(client.id, client);
       }
 
       function getActiveClient() {
@@ -701,6 +651,14 @@
 
       function render() {
         const c = getActiveClient();
+        document.querySelector("main").hidden = !c;
+        stageBar.closest("section").hidden = !c;
+        byId("btn-print-pdf").hidden = !c;
+        if (!c) {
+          clientPills.replaceChildren();
+          pipelineStats.textContent = "Add a client or import a backup to begin.";
+          return;
+        }
         const stage = getStageMeta(c.currentStage);
         const refId = makeRefId(stage.code);
         const total = Math.max(0, Number(c.price) || 0);
@@ -728,7 +686,6 @@
           btn.textContent = cl.business + " (" + doneCount + "/11)";
           btn.addEventListener("click", function () {
             appState.activeClientId = cl.id;
-            saveState();
             render();
           });
           clientPills.appendChild(btn);
@@ -797,12 +754,25 @@
 
         // Document body
         const content = buildStageContent(c, stage);
-        if (appState.lang === "en") {
-          docBody.innerHTML = content.enHtml;
-        } else if (appState.lang === "te") {
-          docBody.innerHTML = content.teHtml;
-        } else {
-          docBody.innerHTML = content.enHtml + '<div class="my-4 border-t border-dashed border-[#dcd9cf]"></div>' + content.teHtml;
+        docBody.replaceChildren();
+        for (const lang of appState.lang === "both" ? ["en", "te"] : [appState.lang]) {
+          const section = document.createElement("section");
+          section.innerHTML = content[lang + "Html"];
+          section.querySelectorAll("tr[contenteditable]").forEach(row => {
+            row.removeAttribute("contenteditable");
+            for (const cell of row.cells) cell.contentEditable = "true";
+          });
+          section.querySelectorAll("[contenteditable]").forEach((block, index) => {
+            const key = stage.id + "/" + lang + "/" + index;
+            block.contentEditable = "plaintext-only";
+            block.style.whiteSpace = "pre-line";
+            if (typeof c.drafts?.[key] === "string") block.textContent = c.drafts[key];
+            block.addEventListener("input", () => {
+              (c.drafts ||= {})[key] = block.innerText;
+              saveState();
+            });
+          });
+          docBody.appendChild(section);
         }
 
         // WhatsApp preview
@@ -863,7 +833,6 @@
       document.querySelectorAll(".lang-btn").forEach(btn => {
         btn.addEventListener("click", function () {
           appState.lang = btn.dataset.lang;
-          saveState();
           render();
         });
       });
@@ -918,7 +887,7 @@
       });
 
       document.getElementById("btn-add-client").addEventListener("click", function () {
-        const id = "c_" + Date.now();
+        const id = crypto.randomUUID();
         const ts = nowIST();
         appState.clients.push({
           id,
@@ -932,7 +901,7 @@
           upi: "",
           paymentStatus: "unpaid",
           link: "https://narendrakoya999.github.io/narendra-koya-web-development-services/",
-          notes: "Added from daily Hyderabad leads brief.",
+          notes: "",
           currentStage: "enquiry",
           completedStages: [],
           logs: [{ stage: "enquiry", text: "New lead created", ts }]
@@ -947,14 +916,11 @@
       });
 
       document.getElementById("btn-delete-client").addEventListener("click", function () {
-        if (appState.clients.length <= 1) {
-          showToast("Keep at least one client in the tracker.");
-          return;
-        }
         const c = getActiveClient();
+        if (!confirm("Delete " + c.business + " and its tracking history?")) return;
+        store.queue(c.id, null);
         appState.clients = appState.clients.filter(x => x.id !== c.id);
-        appState.activeClientId = appState.clients[0].id;
-        saveState();
+        appState.activeClientId = appState.clients[0]?.id;
         render();
         showToast("Removed " + c.business);
       });
@@ -966,6 +932,12 @@
       });
 
       document.getElementById("btn-reset-doc").addEventListener("click", function () {
+        const c = getActiveClient();
+        for (const key of Object.keys(c.drafts || {})) {
+          const [stage, lang] = key.split("/");
+          if (stage === c.currentStage && (appState.lang === "both" || lang === appState.lang)) delete c.drafts[key];
+        }
+        saveState();
         render();
         showToast("Document reset to current fields.");
       });
@@ -978,7 +950,7 @@
         const c = getActiveClient();
         const st = getStageMeta(c.currentStage);
         appState.timestamp = nowIST();
-        c.logs.push({ stage: st.id, text: "Exported PDF for " + st.label, ts: appState.timestamp });
+        c.logs.push({ stage: st.id, text: "Opened print dialog for " + st.label, ts: appState.timestamp });
         saveState();
         render();
         window.print();
@@ -995,32 +967,87 @@
         showToast("Backup JSON downloaded!");
       });
 
-      document.getElementById("input-import-json").addEventListener("change", function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
-            if (Array.isArray(parsed.clients) && parsed.clients.length > 0) {
-              appState.clients = parsed.clients;
-              appState.activeClientId = parsed.clients[0].id;
-              saveState();
-              render();
-              showToast("Imported " + parsed.clients.length + " clients!");
-            } else {
-              showToast("Invalid backup JSON file.");
-            }
-          } catch (err) {
-            showToast("Could not read JSON file.");
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = "";
+      function importBackup(raw) {
+        const records = JSON.parse(raw)?.clients;
+        if (!Array.isArray(records)) throw new Error("Expected a tracker JSON backup.");
+        const ids = new Set(appState.clients.map(c => c.id));
+        const additions = [];
+        const skipped = [];
+        for (const c of records) {
+          if (!c || typeof c.id !== "string" || !c.id || typeof c.business !== "string"
+              || !Array.isArray(c.logs) || !Array.isArray(c.completedStages)
+              || !STAGES.some(s => s.id === c.currentStage) || !Object.hasOwn(PACKAGES, c.pkg)
+              || !Number.isFinite(c.price) || (c.drafts != null && (typeof c.drafts !== "object" || Array.isArray(c.drafts)))
+              || ["phone","city","client","timeline","paymentStatus","link","notes","upi"].some(k => typeof c[k] !== "string")
+              || c.logs.some(log => !log || typeof log.text !== "string" || typeof log.ts !== "string"))
+            throw new Error("Invalid client record. Import cancelled.");
+          if (ids.has(c.id)) skipped.push(c.business);
+          else { additions.push(c); ids.add(c.id); }
+        }
+        const message = additions.length + " to add: " + additions.map(c => c.business).join(", ")
+          + "\n" + skipped.length + " repeated IDs skipped: " + skipped.join(", ");
+        if (!additions.length) return alert(message);
+        if (!confirm(message + "\nImport these clients?")) return;
+        for (const c of additions) {
+          appState.clients.push(c);
+          store.queue(c.id, c);
+        }
+        appState.activeClientId ||= additions[0].id;
+        render();
+      }
+      byId("legacy").onclick = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return alert("No previous tracker records in this browser.");
+          importBackup(raw);
+        } catch (error) { alert(error.message); }
+      };
+      byId("input-import-json").onchange = async event => {
+        try {
+          const file = event.target.files[0];
+          if (file) importBackup(await file.text());
+        } catch (error) { alert(error.message); }
+        finally { event.target.value = ""; }
+      };
+      const login = byId("login");
+      if (!TRACKER_CONFIG.url || !TRACKER_CONFIG.publishableKey) {
+        login.hidden = true;
+        byId("login-status").textContent = "Tracker database setup is pending.";
+      }
+      login.onsubmit = async event => {
+        event.preventDefault();
+        login.querySelector("button").disabled = true;
+        try {
+          db ||= window.supabase.createClient(TRACKER_CONFIG.url, TRACKER_CONFIG.publishableKey, {
+            auth: { persistSession: false, detectSessionInUrl: false }
+          });
+          const { error } = await db.auth.signInWithPassword({
+            email: login.elements.email.value.trim(), password: login.elements.password.value
+          });
+          if (error) throw error;
+          store = new TrackerStore(db, (text, failed = false) => {
+            byId("sync-status").textContent = text;
+            byId("retry").hidden = !failed;
+          });
+          appState.clients = await store.load();
+          appState.activeClientId = appState.clients[0]?.id;
+          render();
+          login.reset();
+          byId("sync-status").textContent = "Connected";
+          byId("gate").hidden = true;
+          byId("workspace").hidden = false;
+        } catch (error) { byId("login-status").textContent = error.message; }
+        finally { login.querySelector("button").disabled = false; }
+      };
+      byId("retry").onclick = () => store.flush();
+      byId("logout").onclick = async () => {
+        if (store.pending.size) return alert("Unsaved changes. Retry the save or export a backup first.");
+        await db.auth.signOut({ scope: "local" });
+        location.reload();
+      };
+      window.addEventListener("beforeunload", event => {
+        if (store?.pending.size) { event.preventDefault(); event.returnValue = ""; }
       });
-
-      loadState();
-      render();
     })();
   </script>
 </body>
