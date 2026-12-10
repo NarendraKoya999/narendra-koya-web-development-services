@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /narendra-koya-web-development-services/
-Disallow: /narendra-koya-web-development-services/tools/
+Allow: /
+Disallow: /tools/
 
-Sitemap: https://narendrakoya999.github.io/narendra-koya-web-development-services/sitemap.xml
+Sitemap: https://narendrakoya.pages.dev/sitemap.xml
