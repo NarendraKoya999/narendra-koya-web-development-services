@@ -2681,7 +2681,7 @@ summary:focus-visible {
   }
 
   .hero h1 {
-    font-size: 54px;
+    font-size: clamp(40px, 5vw, 48px);
   }
 
   .hero-visual {
