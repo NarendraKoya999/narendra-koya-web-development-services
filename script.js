@@ -232,6 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const fields = new FormData(contactForm);
       const name = fields.get("name").trim();
       const email = fields.get("email").trim();
+      const business = (fields.get("business") || "").trim();
       const isWhatsApp = event.submitter?.value !== "email";
       const missingField = !name ? contactForm.elements.namedItem("name")
         : !isWhatsApp && !email ? contactForm.elements.namedItem("email") : null;
@@ -243,18 +244,20 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      subject = "Website enquiry from " + name;
+      const isReview = need.value === "presence" || need.value === "check";
+      subject = (isReview ? "Online presence review request from " : "Website enquiry from ") + name;
       const lines = [
         "Hello Narendra,",
         "",
-        "I would like to discuss a website project.",
+        isReview ? "I would like to request a brief review of my business’s online presence." : "I would like to discuss a website project.",
         "",
         "Name: " + name,
         "Requirement: " + need.selectedOptions[0].textContent.trim()
       ];
+      if (business) lines.push("Business: " + business);
       if (email) lines.push("Email: " + email);
       const website = fields.get("website").trim();
-      if (website) lines.push("Existing website: " + website);
+      if (website) lines.push("Website or public listing: " + website);
       const notes = fields.get("notes").trim();
       if (notes) lines.push("", "Additional information:", notes);
       body = lines.join("\n");
