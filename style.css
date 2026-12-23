@@ -3549,3 +3549,55 @@ main {
   .art-title { font-size: 34px; }
   .review-intro h2 { font-size: 35px; }
 }
+
+/* Personal introduction: a real portrait supports trust in the independent service. */
+.hero-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  max-width: 555px;
+  margin: 27px 0 30px;
+}
+.hero-intro .hero-lede { margin: 0; min-width: 0; }
+.hero-portrait {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  object-fit: cover;
+  border: 2px solid #d7f36a;
+  border-radius: 50%;
+}
+.about-portrait {
+  width: min(100%, 420px);
+  margin: 0;
+  position: relative;
+}
+.portrait-frame {
+  padding: 10px;
+  border: 1px solid #d6d9c7;
+  border-radius: 23px;
+  background: #eef0e2;
+  box-shadow: 0 20px 46px rgba(20, 25, 45, .13);
+}
+.portrait-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 15px;
+}
+.about-portrait figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+  padding-left: 3px;
+}
+.about-portrait figcaption strong { font-size: 1.12rem; color: var(--ink); }
+.about-portrait figcaption span { color: #555b69; font-size: 13px; }
+@media (max-width: 760px) {
+  .hero-intro { gap: 12px; margin: 20px 0 23px; }
+  .hero-portrait { width: 52px; height: 52px; flex-basis: 52px; }
+  .about-portrait { width: min(100%, 360px); margin: auto; }
+}

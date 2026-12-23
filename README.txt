@@ -57,5 +57,5 @@ CUSTOMER-FIRST PORTFOLIO
 - products.html retains the independent FollowUp Mitra research showcase.
 - Two additional fictional concepts: demos/education/ and demos/interiors/.
   Both prepare sample messages locally and do not transmit or store submissions.
-- The existing monogram is retained until Narendra provides an approved portrait; do not substitute an unrelated face.
+- assets/narendra-koya.webp is the supplied, approved portrait. The source is hosted locally and used on the homepage without any third-party image requests.
 - Keep private tracker work separate. No tracker authorization, schema, or data changes are part of this update.
